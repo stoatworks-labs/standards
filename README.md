@@ -1,26 +1,21 @@
 # standards
 
 > **AI-assisted project.** This codebase was created with [Claude](https://claude.com/claude-code)
-> (Anthropic), directed and reviewed by a human author. The conversion is not
-> asserted but measured: an offline harness drives the real plugin class in a
-> headless GL context and reads each claim back out of the picture — each output
-> field's temporal weights, read from field numbers painted into the input, repeat
-> bit for bit every six fields at 50 → 60 and creep 0.005 of a field per cycle at
-> 50 → 59.94; a moving bar's repeats and double images sit where the time geometry
-> puts them, whole-pixel and fractional; the vertical impulse response and a zone
-> plate's measured G(f) are the stated taps' transfer function; Same returns the
-> fielded input byte for byte; motion compensation smooths a pan to within a pixel
-> and tears only where an occlusion's blocks reach — with sixteen negative controls
-> that prove each check can fail. It has **never been loaded into Resolume on macOS**; on Windows it passed the
-> fleet Arena gate. On macOS it is loaded by [oxbow](https://github.com/stoatworks-labs/oxbow), which is a real FFGL
-> host and is not Resolume. See [Status](#status).
+> (Anthropic), directed and reviewed by a human author. It's **never been loaded into
+> Resolume on macOS**; on Windows it passed the fleet Arena gate. On macOS it's loaded by
+> [oxbow](https://github.com/stoatworks-labs/oxbow), which is a real FFGL host but isn't
+> Resolume. Everything else is measured by an offline harness that drives the real plugin
+> class in a headless GL context and reads each claim back out of the picture, with sixteen
+> negative controls to prove each check can fail. The details are under [Status](#status).
 
-A field-store standards converter — PAL to NTSC and back — as an FFGL effect for
-[Resolume](https://resolume.com) Arena and Avenue.
+A field-store standards converter, PAL to NTSC and back, as an FFGL effect for
+[Resolume](https://resolume.com) Arena and Avenue. It brings back the stutter, the double
+images and the soft picture every transatlantic feed used to have, for anyone who's been
+missing them.
 
 ![A test card through a 625/50 to 525/59.94 conversion: a moving white bar shown twice at half strength, a moving disc with combed edges, fine horizontal lines turned into a soft beat pattern](docs/hero.png)
 
-<sub>One frame, rendered by `sttest`, the offline harness — not captured from
+<sub>One frame, rendered by `sttest`, the offline harness, rather than captured from
 Resolume. The defaults: 625/50 → 525/59.94, two fields in time, four taps in space,
 woven onto the host's raster.</sub>
 
@@ -62,16 +57,16 @@ Until the 1990s, a programme crossing the Atlantic went through a box that turne
 625-line, 50-field pictures into 525-line, 59.94-field ones. It had a store of a few
 fields and it **interpolated**, twice:
 
-- **in time** — each output field is made from the input fields either side of it,
+- **in time:** each output field is made from the input fields either side of it,
   weighted by where it falls between them;
-- **in space** — each output line is made from nearby lines of the field being read.
+- **in space:** each output line is made from nearby lines of the field being read.
 
 Neither interpolation knows anything about motion. The clip here becomes fields of
 the source standard at that standard's own instants, and everything else follows.
 
 ## What falls out
 
-None of these is drawn:
+None of this is painted on:
 
 - **The judder cycle.** 50 into 60 is 5 into 6, so the weights repeat every six
   output fields and something moving smoothly advances in a stutter six fields long.
@@ -79,7 +74,7 @@ None of these is drawn:
 - **Double images**, where an output field lands midway between two input fields and
   blends them. Drop/Repeat trades them for a repeated field; Four Field for a
   sharper, ringing blend.
-- **The soft look**, from few vertical taps across interlaced lines — each output
+- **The soft look**, from few vertical taps across interlaced lines: each output
   line is made only from the lines that exist in the field being read, which are two
   frame lines apart. Softness adds the older boxes' vertical pre-filter.
 - **Motion compensation, crudely.** Block vectors between the two fields either side
@@ -89,8 +84,8 @@ None of these is drawn:
 ### The honest limit
 
 The input is progressive, so a source field is the nearest host frame sampled onto
-the standard's lines, the way a camera with a shutter would, not a field that was
-shot. Nothing reads a real interlaced stream. Horizontal resolution is the host's
+the standard's lines, the way a camera with a shutter would, rather than a field that
+was shot. Nothing reads a real interlaced stream. Horizontal resolution is the host's
 own; only the lines and the time base are converted. The converter has a latency of
 two source fields, as a real one had. The display shows destination fields at host
 frames, so 50 fields on a 60 Hz host picks up the display's own 5-in-6 cadence on
@@ -98,11 +93,14 @@ top of the conversion's, which is true of any 50 Hz picture on a 60 Hz screen.
 
 [![Standards — a field-store PAL to NTSC converter for Resolume](docs/video-thumb.png)](https://www.youtube.com/watch?v=YZPxcWpllA0)
 
-*[Watch it](https://www.youtube.com/watch?v=YZPxcWpllA0) — 51 seconds, at 60 fps:
-the default conversion's six-field judder and combing, Bob and its double images, Drop/Repeat against Linear against Four Field, Motion Comp smoothing a pan and tearing at a tank, the vertical taps and Softness on fine lines, and Native Lines. The pans are exact moves built by the render script, because the demo clips are 30 fps. Every frame is the real plugin's output: an FFGL plugin has no window,
-so the footage is rendered by this repository's own offline harness
-(`sttest --pipe`, driven by a cue sheet) rather than filmed off a screen, and
-the clips are Resolume's bundled demo media.*
+*[Watch it](https://www.youtube.com/watch?v=YZPxcWpllA0) (51 seconds, at 60 fps):
+the default conversion's six-field judder and combing, Bob and its double images,
+Drop/Repeat against Linear against Four Field, Motion Comp smoothing a pan and tearing at
+a tank, the vertical taps and Softness on fine lines, and Native Lines. The pans are exact
+moves built by the render script, because the demo clips are 30 fps. It's all the plugin's
+own output. An FFGL plugin doesn't have a window to film, so the footage comes from this
+repo's offline harness (`sttest --pipe`, driven by a cue sheet) rather than a screen
+recording, and the clips are Resolume's bundled demo media.*
 
 ## Controls
 
@@ -121,14 +119,14 @@ frame to the host's height.
 
 ## Status
 
-**v0.1.0, and honestly early — 23 September 2026.**
+**v0.1.0, 23 September 2026, and still early days.**
 
 ### Measured offline, on macOS
 
-`tools/verify.sh` passes on this machine (M4 Max, macOS 26.4.1) against a fresh
+`tools/verify.sh` passes on this Mac (M4 Max, macOS 26.4.1) against a fresh
 universal Release build, running every rendered check at **two rasters**, 320×180
 and 1280×720; the same checks also pass at 333×187 and 1920×1080. What it
-establishes:
+shows:
 
 | check | result |
 | --- | --- |
@@ -154,16 +152,24 @@ figures only.
 
 ### Not established
 
-It has **never been loaded into Resolume on macOS**. Everything above was
+It's **never been loaded into Resolume on macOS**. Everything above was
 compiled, rendered and measured offline against the real plugin class in a headless
 CGL context, plus an `oxbow` load. How it looks on footage, how eight controls read
 in Arena's inspector, and what Arena's clock does to the field schedule over a long
-session are untested. On Windows, v0.1.0's CI build passed the fleet Arena gate 9 of 9 on win-lab (Resolume Arena 7.27.1, Mesa llvmpipe, no GPU, 2026-09-24): it loads from Extra Effects, registers as `SW Standards` / `ST01` / effect, all 14 host controls match the declaration, every control moves the picture, it renders and Arena's log stays clean. The gate's picture is a still, so the judder itself was not seen there. Software rendering says nothing about a GPU or about speed. No OpenFX port,
-not in scope for 0.1.0. There is a [user guide](https://stoatworks-labs.com/software/standards/guide/). The
+session are all untested.
+
+On Windows, v0.1.0's CI build passed the fleet Arena gate 9 of 9 on win-lab (Resolume
+Arena 7.27.1, Mesa llvmpipe, no GPU, 2026-09-24): it loads from Extra Effects, registers
+as `SW Standards` / `ST01` / effect, all 14 host controls match the declaration, every
+control moves the picture, it renders, and Arena's log stays clean. The gate's picture is
+a still, though, so the judder itself wasn't seen there, which for a plugin that exists
+to judder is a bit of a gap. Software rendering says nothing about a GPU or about speed.
+
+There's no OpenFX port, and it wasn't in scope for 0.1.0. There's a
+[user guide](https://stoatworks-labs.com/software/standards/guide/). The
 [browser demo](https://standards-demo.stoatworks-labs.com/) runs the plugin's own
-shaders, but its CPU half — the field schedule, the temporal weights and the
-vertical filter table — is a hand port to JavaScript, and nothing checks a port
-but a reader.
+shaders, but its CPU half (the field schedule, the temporal weights and the vertical
+filter table) is a hand port to JavaScript, and nothing checks a port but a reader.
 
 ## Build
 
