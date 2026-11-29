@@ -1,7 +1,10 @@
 #include "Standards.h"
 
+#include "ArenaPresets.h"
+
 #include "Controls.h"
 #include "Diag.h"
+#include "GLState.h"
 #include "Shaders.h"
 
 //FFGLSDK.h includes every other scoped binding and omits this one (SDK
@@ -68,6 +71,18 @@ int blocksDown( int fieldLines )
 } // namespace
 
 //---------------------------------------------------------------------------
+namespace
+{
+// The preset installer logs once, from the first constructor in Resolume, which
+// can come before InitGL has opened the log: open it here (idempotent, and
+// mkdir(2) rather than a shell) rather than lose the line.
+void presetLog( const std::string& message )
+{
+	standards::diag::init();
+	standards::diag::info( message );
+}
+} // namespace
+
 Standards::Standards()
 {
 	SetMinInputs( 1 );
@@ -140,13 +155,23 @@ Standards::Standards()
 	for( int i = 0; i < kDestRing; ++i )
 		destIndex[ i ] = INT64_MIN;
 
+	//Nothing here touches the disk: Arena instantiates the next plugin while
+	//it deinitialises the last on another thread, and a slow constructor has
+	//the SDK's prototype deleted under it. The log is opened by InitGL.
 	FFGLLog::LogToHost( "Created Standards effect" );
-	diag::init();
+
+	// Resolume's own preset menu: write the bundled presets into its preset
+	// folder before Arena reads it. Once per process; nothing outside Resolume.
+	stoatworks::arena_presets::installBundled( &presetLog );
 }
 
 //---------------------------------------------------------------------------
 FFResult Standards::InitGL( const FFGLViewportStruct* vp )
 {
+	//Compiling and the quad's buffers bind; the host gets its state back.
+	HostGLState host( !( perturb & model::kPerturbLeaveGLState ) );
+
+	diag::init();
 	diag::info( std::string( "GL vendor=" ) + glStringOrUnknown( GL_VENDOR ) + " renderer=" + glStringOrUnknown( GL_RENDERER )
 	            + " version=" + glStringOrUnknown( GL_VERSION ) );
 
@@ -507,12 +532,16 @@ FFResult Standards::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	if( picture.Width == 0 || picture.Height == 0 )
 		return FF_FAIL;
 
-	//The host's viewport, before anything of ours changes it:
-	//ScopedFBOBinding restores the framebuffer binding and only that.
-	GLint hostViewport[ 4 ] = { 0, 0, 0, 0 };
-	glGetIntegerv( GL_VIEWPORT, hostViewport );
+	//Everything of the host's, saved before anything of ours changes it and
+	//put back on every return; the host's blend, scissor, depth, cull and
+	//pixel-store state kept out of the passes meanwhile. The host's viewport
+	//is the guard's: ScopedFBOBinding restores the framebuffer binding and
+	//only that.
+	HostGLState host( !( perturb & model::kPerturbLeaveGLState ) );
+	const GLint* hostViewport = host.Viewport();
 
 	clock.SetFloatForTest( ( perturb & model::kPerturbClockFloat ) != 0 );
+	clock.SetPerDrawForTest( ( perturb & model::kPerturbClockPerDraw ) != 0 );
 	clock.Update( hostTime );
 	const double now = clock.Now();
 	if( ++clockFrames == 60 )
@@ -664,6 +693,8 @@ FFResult Standards::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 //---------------------------------------------------------------------------
 FFResult Standards::DeInitGL()
 {
+	HostGLState host( !( perturb & model::kPerturbLeaveGLState ) );
+
 	captureShader.FreeGLResources();
 	fieldShader.FreeGLResources();
 	resampleShader.FreeGLResources();

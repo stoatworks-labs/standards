@@ -1,0 +1,116 @@
+{
+  "SW Standards": {
+    "uid": "ST01",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Direction",
+        "type": "choice",
+        "options": [
+          "625/50 > 525/59.94",
+          "525/59.94 > 625/50",
+          "625/50 > 525/60",
+          "Same (no conversion)"
+        ],
+        "default": "625/50 > 525/59.94",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Temporal",
+        "type": "choice",
+        "options": [
+          "Drop/Repeat",
+          "Linear",
+          "Four Field"
+        ],
+        "default": "Linear",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Vertical Taps",
+        "type": "choice",
+        "options": [
+          "1",
+          "2",
+          "4",
+          "8"
+        ],
+        "default": "4",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 2.0
+      },
+      {
+        "name": "Motion Comp",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Show As",
+        "type": "choice",
+        "options": [
+          "Weave",
+          "Bob"
+        ],
+        "default": "Weave",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Output Size",
+        "type": "choice",
+        "options": [
+          "Native Lines",
+          "Host"
+        ],
+        "default": "Host",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Softness",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      }
+    ]
+  }
+}

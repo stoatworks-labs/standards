@@ -27,6 +27,21 @@
 	unless it is backwards or longer than half a second -- a scrub, a loop, a
 	stall -- in which case the clock steps on by one nominal frame and
 	carries on from there. The store sees a continuous clock either way.
+
+	**Resolume draws each instant more than once** (preview, output,
+	thumbnails), with SetTime repeating the same time. A draw whose host time
+	moved by less than kRepeatSeconds is a repeat and moves nothing -- not the
+	clock, not the vote's baseline -- for up to kMaxRepeats in a row; more is
+	a host clock that has stopped, and the draws count again. Before the unit
+	is settled the clock runs on the wall, which moves between the draws of
+	one instant, so without this the preview and the output disagreed there.
+
+	**The frame the unit is settled on** moves the clock by the host's own
+	frame, the step the vote has just measured. It used to be treated as a
+	jump across the two clocks: their difference is the host's origin, so it
+	stepped one nominal frame plus whatever wall time the repeats had added
+	(Resolume), or the whole difference when it was under half a second (a
+	seconds host whose clock started just before the plugin's).
 */
 namespace standards
 {
@@ -43,11 +58,29 @@ public:
 		clockScale = scale;
 	}
 
+	/// Stand in for the steady wall clock the unit is voted against, in
+	/// seconds; negative goes back to the real one. The harness renders far
+	/// faster than real time, so a vote measured against the real clock would
+	/// never agree on a unit; with this it can run Resolume's milliseconds
+	/// through the vote and the switch as a host at the stated rate would.
+	void SetWallForTest( double seconds )
+	{
+		wallOverride = seconds;
+	}
+
 	/// The offline --clock check's negative control: keep the arithmetic in
 	/// float, the way an absolute host clock would be if it reached a shader.
 	void SetFloatForTest( bool on )
 	{
 		useFloat = on;
+	}
+
+	/// The negative control for the repeat guard and the switch
+	/// (`kPerturbClockPerDraw`): the clock as it was before either, where
+	/// every draw counted and the frame the unit settled on was a jump.
+	void SetPerDrawForTest( bool on )
+	{
+		perDraw = on;
 	}
 
 	/// Seconds since the first frame. Monotonic.
@@ -79,6 +112,10 @@ public:
 	static constexpr double kMaxFrameSeconds = 0.5;
 	/// What a jump advances the clock by.
 	static constexpr double kNominalFrameSeconds = 1.0 / 60.0;
+	/// A draw whose host time moved by less than this is a repeat of the last.
+	static constexpr double kRepeatSeconds = 0.0005;
+	/// More repeats than this in a row is a stopped host clock.
+	static constexpr int kMaxRepeats = 8;
 
 private:
 	double clockScale   = 0.0;///< 0 undecided, 1 seconds, 0.001 milliseconds
@@ -86,6 +123,7 @@ private:
 	int millisVotes     = 0;
 	double lastRawTime  = -1.0;
 	double lastWallTime = -1.0;
+	int repeatRun       = 0;
 
 	bool started      = false;
 	double lastScaled = -1.0;
@@ -94,6 +132,8 @@ private:
 	double now        = 0.0;
 	bool jumped       = false;
 	bool useFloat     = false;
+	double wallOverride = -1.0;
+	bool perDraw        = false;
 };
 
 } // namespace standards

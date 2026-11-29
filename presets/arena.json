@@ -1,0 +1,79 @@
+{
+  "SW Standards": {
+    "kind": "effect",
+    "uid": "ST01",
+    "keep": [
+      "Output Size",
+      "Mix",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "PAL to NTSC Classic",
+        "params": {
+          "Direction": "625/50 > 525/59.94",
+          "Temporal": "Linear",
+          "Vertical Taps": "4",
+          "Motion Comp": false,
+          "Show As": "Weave",
+          "Softness": 0.25
+        }
+      },
+      {
+        "name": "Early Field Store",
+        "params": {
+          "Direction": "625/50 > 525/59.94",
+          "Temporal": "Linear",
+          "Vertical Taps": "2",
+          "Motion Comp": false,
+          "Show As": "Weave",
+          "Softness": 0.75
+        }
+      },
+      {
+        "name": "Drop and Repeat Stutter",
+        "params": {
+          "Direction": "625/50 > 525/59.94",
+          "Temporal": "Drop/Repeat",
+          "Vertical Taps": "1",
+          "Motion Comp": false,
+          "Show As": "Weave",
+          "Softness": 0.0
+        }
+      },
+      {
+        "name": "Four Field Sharp",
+        "params": {
+          "Direction": "625/50 > 525/59.94",
+          "Temporal": "Four Field",
+          "Vertical Taps": "8",
+          "Motion Comp": false,
+          "Show As": "Weave",
+          "Softness": 0.0
+        }
+      },
+      {
+        "name": "Motion Compensated",
+        "params": {
+          "Direction": "625/50 > 525/59.94",
+          "Temporal": "Linear",
+          "Vertical Taps": "4",
+          "Motion Comp": true,
+          "Show As": "Weave",
+          "Softness": 0.25
+        }
+      },
+      {
+        "name": "NTSC to PAL",
+        "params": {
+          "Direction": "525/59.94 > 625/50",
+          "Temporal": "Linear",
+          "Vertical Taps": "4",
+          "Motion Comp": false,
+          "Show As": "Weave",
+          "Softness": 0.25
+        }
+      }
+    ]
+  }
+}

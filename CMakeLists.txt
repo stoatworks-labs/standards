@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Standards
-    VERSION 0.1.0
+    VERSION 0.1.1
     LANGUAGES CXX
 )
 
@@ -78,18 +78,28 @@ add_library(standards_core OBJECT
     source/Clock.cpp
     source/Controls.h
     source/Controls.cpp
+    source/GLState.h
     source/PassBuffer.h
     source/PassBuffer.cpp
     source/Shaders.h
     source/Shaders.cpp
     source/Standards.h
     source/Standards.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_include_directories(standards_core PUBLIC source)
 target_link_libraries(standards_core PUBLIC ffgl::sdk)
 target_compile_definitions(standards_core PUBLIC STANDARDS_VERSION="${PROJECT_VERSION}")
 set_target_properties(standards_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets (presets/arena/**.xml, built by arena_presets.py),
+# written into Resolume's preset folder on first load under a ledger keyed by
+# ST01. See source/ArenaPresets.h.
+# Anywhere but Resolume it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(standards_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" ST01)
 
 find_package(Threads REQUIRED)
 target_link_libraries(standards_core PUBLIC Threads::Threads)

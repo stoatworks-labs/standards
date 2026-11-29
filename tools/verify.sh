@@ -16,12 +16,18 @@
 #   demo          the browser demo's copy of every shader is still the
 #                 plugin's, character for character (demo/tools/check_shaders.py).
 #   offline       the checks that need no GL, and their negative controls:
+#                   --construct the constructor takes microseconds and
+#                               touches no disk; the first log line makes
+#                               the folder, a quote in the path included
 #                   --model     the plugin's temporal apertures and vertical
 #                               filters against the stated geometry and
 #                               kernels; 50 -> 60 repeats in six bit for bit;
 #                               50 -> 59.94 creeps 1/200 exactly
 #                   --clock     a six-day millisecond host clock makes the
-#                               same fields as a fresh seconds one
+#                               same fields as a fresh seconds one; the unit
+#                               vote, three draws an instant, moves the field
+#                               clock by the host's own frame, the frame it
+#                               settles on included, and a repeat by nothing
 #                   --names     nothing a host will silently truncate
 #   physics       every rendering check, at TWO rasters: 320x180, which is
 #                 what CI renders at, and 1280x720. Each is measured out of
@@ -38,7 +44,16 @@
 #                   --mc        motion compensation smooths a pan and tears
 #                               only where an occlusion's blocks reach
 #                   --resize    a resize mid-run keeps the field store
+#                   --repeats   each instant drawn three times, and sent in
+#                               Resolume's milliseconds through the unit
+#                               vote, makes the seconds-once reel byte for
+#                               byte, at 60 and 50 fps
+#                   --glstate   the host's GL state comes back as it was
+#                               handed over and none of it reaches a pass
 #                   --negative  every one of those FAILS on a perturbed model
+#   resolume      the rendering checks again in Resolume's milliseconds, the
+#                 unit left to the vote, every frame drawn three times
+#                 (--host-ms --repeat 3), at 320x180.
 #   pipe          the fleet's --pipe contract: whole frames only, a cue naming
 #                 no control refused, and exit 1 -- not a silent 0, not a
 #                 SIGPIPE 141 -- on a failed render or a closed stdout.
@@ -117,7 +132,7 @@ else
 fi
 
 step "offline (no GL)"
-for check in model clock names negative-offline; do
+for check in construct model clock names negative-offline; do
 	if out=$("$STTEST" --$check 2>&1); then
 		# The negative controls' verdict, not the OFFLINE banner after it.
 		summary=$( printf '%s\n' "$out" | grep -E '^negative:' | tail -1 )
@@ -131,7 +146,7 @@ done
 
 for size in 320x180 1280x720; do
 	step "physics at $size"
-	for check in weights judder lines same mc resize negative; do
+	for check in weights judder lines same mc resize repeats glstate negative; do
 		if out=$("$STTEST" --$check --size $size 2>&1); then
 			pass "sttest --$check: $( printf '%s\n' "$out" | grep -v '^$' | grep -v 'checks,' | tail -1 )"
 		else
@@ -139,6 +154,20 @@ for size in 320x180 1280x720; do
 			printf '%s\n' "$out" | sed 's/^/      /'
 		fi
 	done
+done
+
+# Resolume sends SetTime in milliseconds from a clock a day or more old and
+# draws each instant more than once. The harness otherwise declares seconds
+# and draws once, so the vote, the switch onto the host's clock and the
+# repeat guard would never meet a rendered check.
+step "physics in Resolume's clock (--host-ms --repeat 3) at 320x180"
+for check in weights judder lines same mc resize; do
+	if out=$("$STTEST" --$check --host-ms --repeat 3 --size 320x180 2>&1); then
+		pass "sttest --$check: $( printf '%s\n' "$out" | grep -v '^$' | grep -v 'checks,' | tail -1 )"
+	else
+		fail "sttest --$check --host-ms --repeat 3"
+		printf '%s\n' "$out" | sed 's/^/      /'
+	fi
 done
 
 #---------------------------------------------------------------------------
@@ -264,6 +293,22 @@ if [ "$(uname)" = "Darwin" ] && [ -d "$BUNDLE" ]; then
 	else
 		printf '   skipped: oxbow not built at %s\n' "$OXBOW"
 	fi
+fi
+
+# ---------------------------------------------------------------------------
+# Arena presets: the XML compiled into the plugin (presets/arena/**.xml) must be
+# what presets/arena.json says, built by the fleet kit in
+# stoatworks-backend/resolume-presets. The kit lives outside this repo, so a
+# machine without the backend checkout skips the check.
+# ---------------------------------------------------------------------------
+step "Arena presets"
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ ! -f "$KIT" ]]; then
+	printf '   skipped: no kit at %s -- presets/arena/**.xml is UNCHECKED\n' "$KIT"
+elif python3 "$KIT" build . --check >/dev/null 2>&1; then
+	pass "presets/arena/**.xml agrees with presets/arena.json"
+else
+	fail "presets/arena/**.xml is stale: run $KIT build ."
 fi
 
 printf '\n'

@@ -108,6 +108,8 @@ enum Perturb : int
 	kPerturbMcSign        = 1 << 7,///< motion vectors applied with the wrong sign
 	kPerturbResizeClears  = 1 << 8,///< a resize re-primes the store from the current frame
 	kPerturbClockFloat    = 1 << 9,///< the field clock kept in float, as the host's clock is not
+	kPerturbLeaveGLState  = 1 << 10,///< the host's GL state left as the passes left it, not restored
+	kPerturbClockPerDraw  = 1 << 11,///< the clock as it was: every draw counts, and the unit's switch is a jump
 };
 
 struct Conversion

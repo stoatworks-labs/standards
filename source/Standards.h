@@ -68,6 +68,14 @@ public:
 		clock.SetScaleForTest( scale );
 	}
 
+	/// The wall clock the unit vote measures the host's against, in seconds,
+	/// so the harness can send Resolume's milliseconds and leave the unit to
+	/// the vote (`sttest --host-ms`).
+	void SetClockWallForTest( double seconds )
+	{
+		clock.SetWallForTest( seconds );
+	}
+
 	/// Negative-control hooks, a bitmask of `model::Perturb`.
 	void SetPerturbForTest( int bits )
 	{
