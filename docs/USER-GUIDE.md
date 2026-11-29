@@ -17,7 +17,7 @@ and is shown twice at half strength; the disc's edges comb where the two woven f
 the fine horizontal lines have become a beat pattern. Rendered by the offline harness rather than
 captured from Resolume.*
 
-> **Before you rely on this:** it's released at **v0.1.0**, and it's still early days. The conversion is
+> **Before you rely on this:** this is **v0.1.1**, and it's still early days. The conversion is
 > measured rather than asserted, by a harness that drives the real plugin class and reads each
 > claim back out of the picture: every output field's temporal weights sit where the time geometry
 > puts them, 772 fields over six cases, worst error 4.9e-4, one half-float step; at 50 → 60 the
@@ -25,14 +25,15 @@ captured from Resolume.*
 > field every six against 0.005 predicted; a moving bar at 4 and 8 px a field lands exactly where
 > the geometry puts it, and at 2.3 and 7.3 px within 1.7e-4 px; Same returns the fielded input
 > with **0 bytes different** over 78 frames; Motion Comp steps a pan within 0.5 px of the stated
-> 2.5 px a field as one image; and sixteen faults put in on purpose are shown to make those
-> checks fail. All 8 controls are shown to change the picture. It's **never been loaded into
-> Resolume on macOS**; apart from the Windows run below, the one host it's run in is the fleet's
-> own test host, `oxbow`, for 120 frames.
+> 2.5 px a field as one image; and nineteen faults put in on purpose are shown to make those
+> checks fail. All 8 controls are shown to change the picture. On macOS, Resolume has only
+> driven v0.1.1 through Arena's REST API: it loads in Arena 7.29, and its six presets are listed,
+> each recalls exactly, and each was drawn there as a still on a test picture, never watched
+> moving. The fleet's own test host, `oxbow`, has run it for 120 frames.
 > On Windows, a build of v0.1.0 loads, registers and renders in Resolume Arena 7.27.1, with every
 > control matching what the plugin declares and every control shown moving the picture. That was
 > on software rendering, so it says nothing about a GPU, and on a still picture, so the judder it
-> exists to show wasn't seen there.
+> exists to show wasn't seen there. v0.1.1 on Windows: WINDOWS_PENDING.
 > Try it on a spare layer before you put it in a show.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
@@ -151,6 +152,17 @@ If the host's clock goes backwards or leaps more than half a second (a stall, a 
 converter treats it as one ordinary frame of a sixtieth of a second and carries on from there.
 It doesn't try to catch up field by field.
 
+For the first few frames after it loads, the plugin runs on its own steady clock while it works out
+whether the host counts time in seconds or milliseconds, then it switches to the host's. From
+v0.1.1 that switch moves the fields on by exactly one of the host's frames, so the field timing
+follows Resolume's clock exactly from the first frames. Before, it could start a few milliseconds
+out, or jump by up to half a second on a host that counts in seconds.
+
+Resolume draws each frame more than once, for its preview, its output and its thumbnails, at the
+same time. From v0.1.1 only the first draw of a moment moves the field clock; the others show the
+same fields. Before, while the plugin was still on its own clock, each extra draw moved it on a
+little, so the preview and the output could disagree.
+
 ---
 
 ## The Conversion group
@@ -244,6 +256,41 @@ picture.
 
 ---
 
+## Presets in Resolume's preset menu
+
+From v0.1.1, Resolume's own preset menu, the dropdown at the top of the effect's panel, has six
+presets for SW Standards. Standards has no Preset control of its own, so all six are Arena-only.
+Each sets **Direction**, **Temporal**, **Vertical Taps**, **Motion Comp**, **Show As** and
+**Softness**, and every one shows the result woven (Show As on Weave):
+
+- **PAL to NTSC Classic**: the defaults. 625/50 into 525/59.94, Linear, four taps, Softness
+  0.25. Pick it to get back to the out-of-the-box look.
+- **Early Field Store**: the same direction and Linear, with only two taps and Softness 0.75.
+  Double images and a soft picture: a straight blend of two lines, after a heavier pre-filter.
+- **Drop and Repeat Stutter**: Drop/Repeat, one tap, Softness 0. No double images; a hard
+  stutter instead, one field in six shown twice, and the crunchiest vertical picture the plugin
+  makes.
+- **Four Field Sharp**: Four Field, eight taps, Softness 0. The sharpest blend in time and in
+  space, with a faint ringing either side of moving edges and on hard horizontal ones.
+- **Motion Compensated**: the defaults with Motion Comp on. A pan smooths out, and a block
+  holding two motions tears. It costs the most of the six (see Performance).
+- **NTSC to PAL**: the defaults the other way across the Atlantic, 525/59.94 into 625/50.
+
+`presets/arena.json`, in the source, has the exact names and values; the Conversion, Display and
+Look sections above say what each value does. A preset with a different Direction from the one
+you're on changes the machine, so the picture holds still for a moment, as it does when you change
+Direction by hand.
+
+There's nothing to install. The first time Arena or Avenue loads Standards, it writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW Standards/` (Avenue's own folders in Avenue)
+before Resolume reads that folder, so they're there on the first launch. Loaded anywhere but
+Resolume, it writes nothing. They leave **Output Size** (that's your framing), **Mix** and Arena's
+own Opacity alone. Standards only replaces a preset it wrote and you haven't changed: edit one and
+yours stays, delete one and it stays gone. Delete the whole `SW Standards` folder to get them all
+back, or set the environment variable `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+---
+
 ## How it works
 
 The CPU decides every number; the GPU only multiplies and adds. Once a frame:
@@ -319,6 +366,14 @@ under Weave. See Start here.
 **A cut to another clip isn't blended.** The effect is on the clip rather than the layer. Move it
 to the layer.
 
+**The preview and the output show different fields.** From v0.1.1 they shouldn't. Resolume draws
+the same moment again for the preview, the output and a thumbnail, and in the first few frames
+each of those used to move the field clock. If you still see it, it's a bug worth reporting, with
+the host and version.
+
+**Resolume stalls for a moment when you add the effect.** From v0.1.1 it shouldn't: creating the
+effect used to start a shell command, a few milliseconds' work, and now takes microseconds.
+
 **SW Standards isn't in the effects browser.** Check the folder under Installing, and that
 Resolume was restarted.
 
@@ -332,15 +387,25 @@ Windows  %LOCALAPPDATA%\standards\logs\standards.YYYY-MM-DD.log
 
 It records the GL vendor, renderer and version at load, which shader failed if one did, a field
 store that could not be allocated, every resize, and at frame 60 the host's clock and the unit the
-plugin decided it was in.
+plugin decided it was in. From v0.1.1 the folder and the file are made with the first line logged,
+when the plugin first sets up its graphics, not when Resolume creates it, and on macOS an
+apostrophe in your home folder's name no longer stops the log being written.
+
+Before v0.1.1, a host that left a pixel-upload buffer bound stopped the field store being
+allocated at all, so every frame failed and the effect showed nothing. From v0.1.1 the plugin sets
+its own drawing state for its passes and gives Resolume's back afterwards, so Resolume's blend and
+upload settings no longer change the picture.
 
 ---
 
 ## Known limits
 
-- **Never loaded into Resolume on macOS**, and nothing has driven the controls in a host. How the
-  three groups and the dropdowns read in the inspector, and what Resolume's clock does to the
-  field timing over a long session, are untested.
+- **In Resolume, only driven through Arena's REST API.** On macOS, v0.1.1 loads in Arena 7.29
+  and its six presets are listed, recalled exactly and drawn as stills on a test picture; nobody
+  has watched it moving in Arena's window. How the three groups and the dropdowns read in the
+  inspector, and what Resolume's clock does to the field timing over a long session, are
+  untested. The v0.1.1 fixes are proven by the harness, not in Resolume. v0.1.1 on Windows:
+  WINDOWS_PENDING.
 - **Never seen on footage.** Every picture so far is a synthetic test card. Whether it reads as a
   1980s transatlantic feed to someone who watched one is unjudged.
 - **The input is progressive.** A source field is the nearest host frame sampled onto the
@@ -354,7 +419,8 @@ plugin decided it was in.
   occlusion. Vertical vectors are found and applied, but no check moves anything vertically. Its
   ±16 pixel search is outrun by a fast pan at 4K.
 - **Not verified at 4K**, only timed there.
-- **No audio input and no presets.** No OpenFX version.
+- **No audio input, and no Preset control**: the six presets are only in Resolume's own menu.
+  No OpenFX version.
 - **There's a browser demo** at [standards-demo.stoatworks-labs.com](https://standards-demo.stoatworks-labs.com).
   It's a port to a web page rather than the plugin: the shaders run in WebGL2 and any CPU
   half is rewritten in JavaScript. The page lists what it doesn't reproduce.

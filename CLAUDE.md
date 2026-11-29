@@ -32,8 +32,9 @@ vertical filter table or the display.
 
 ## Verify
 - Everything: `tools/verify.sh` (fresh universal build + glslc + the offline checks +
-  every rendered check at 320x180 AND 1280x720 + the --pipe contract + the sweep + the
-  bundle, ~50 s)
+  every rendered check at 320x180 AND 1280x720 + the rendered checks again in
+  Resolume's clock (`--host-ms --repeat 3`) at 320x180 + the --pipe contract + the
+  sweep + the bundle and oxbow + the Arena presets, ~50 s)
 - Each output field's levels are its temporal weights; 6-field cycle; 59.94 creep:
   `./build/sttest --weights`
 - The repeat pattern and the double image, whole-pixel and fractional: `./build/sttest --judder`
@@ -42,16 +43,52 @@ vertical filter table or the display.
 - Same, Drop/Repeat, one tap is the fielded input byte for byte: `./build/sttest --same`
 - Motion Comp smooths a pan and tears where predicted: `./build/sttest --mc`
 - The field store survives a resize: `./build/sttest --resize`
-- The checks can fail: `./build/sttest --negative`; one perturbation verbosely:
-  `./build/sttest --lines --perturb 2` (bits in `Model.h`)
-- No GL (what CI runs): `./build/sttest --offline` = `--model --clock --names` and their
-  negative controls
+- The host's habits (Arena 7.29), GL: `--repeats` (three draws an instant, and
+  Resolume's ms through the vote, = the reel drawn once, byte for byte; four settings
+  at 60 and 50 fps), `--glstate` (a dirtied host, unpack buffer bound and not, through
+  InitGL, 96 frames with a resize, DeInitGL: every item handed back, no frame fails,
+  the picture a clean context's)
+- `--repeat N` (any mode) draws every frame N times at one SetTime; `--host-ms` sends
+  SetTime in milliseconds from 88,113,550 and leaves the unit to the vote (its wall
+  clock paced with the frames). verify.sh runs weights, judder, lines, same, mc and
+  resize with `--host-ms --repeat 3` at 320x180
+- `--construct` (no GL): the process's FIRST constructor under 1 ms and no log
+  folder; the first log line makes it, through a path with a quote in it. `main()`
+  runs it before anything else constructs a `Standards`
+- The checks can fail: `./build/sttest --negative` (12 rendered) and
+  `--negative-offline` (7), 19 in all; one perturbation verbosely:
+  `./build/sttest --lines --perturb 2` (bits in `Model.h`; 1024 leaves the host's GL
+  state, 2048 is the clock where every draw counts and the switch is a jump)
+- No GL (what CI runs): `./build/sttest --offline` = `--construct --model --clock
+  --names` and the offline negative controls
 - Every rendered check takes `--size WxH`; CI runs them at 320x180 with `--allow-no-gl`
 - Shaders through glslc: `tools/check-shaders.sh build/sttest`
 - No dead controls: `python3 tools/sweep.py` (`--size WxH`, `--jobs N`)
 - Render cost: `./build/sttest --bench` (best of three, with and without Motion Comp)
 - What a host sees: `~/Projects/resolume/oxbow/build/oxbow probe build-universal/Standards.bundle`
 - The demo's shaders are still the plugin's: `python3 demo/tools/check_shaders.py`
+- The Arena presets are current: verify.sh's "Arena presets" step runs the kit's
+  `arena_presets.py build . --check` (kit path overridable with `ARENA_PRESETS_KIT`;
+  skipped loudly without the backend checkout)
+
+## Arena presets
+- SW Standards (`presets/arena/Video Effects/SW Standards/`) has six, all Arena-only
+  (there is no Preset control): PAL to NTSC Classic, Early Field Store, Drop and
+  Repeat Stutter, Four Field Sharp, Motion Compensated, NTSC to PAL. Ledger `ST01`
+  (`arena_presets_embed(standards_core … ST01)`).
+- **`presets/arena.json` is hand-written.** Edit it, then
+  `python3 ~/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py build <worktree>`
+  for `presets/arena/**.xml`, compiled in by `cmake/ArenaPresets.cmake`. Commit both:
+  the build only embeds the XML. Choices are by option NAME, looked up in
+  `presets/arena-schema.json`.
+- `keep`: Output Size, Mix, Opacity. The About block is never carried.
+- `presets/arena-schema.json` is `arena_presets.py harvest <worktree>` against a
+  running Arena; redo it when a control changes. `check` and `shots` need Arena
+  restarted on the new build.
+- `source/ArenaPresets.{h,cpp}` and `cmake/ArenaPresets.cmake` are vendored by the
+  kit's `sync.sh`; edit the master. The constructor calls `installBundled`, which
+  writes only inside Arena/Avenue, once per process, and never deletes: keep preset
+  names stable once shipped.
 
 ## Notes
 - **The CPU decides every number, the GPU every pixel.** `Model.cpp` holds field
@@ -68,6 +105,27 @@ vertical filter table or the display.
   field is on show and for the field store itself.
 - **No per-frame clock clamp.** The harness drives 600 frames a second so field
   instants are host frames; a delta is believed unless it is backwards or over 0.5 s.
+- **Repeat draws:** Resolume draws every instant 2+ times at one SetTime. In
+  `Clock::Update`, before the vote, a step under `kRepeatSeconds` (0.0005; raw units
+  until the unit is known) moves nothing, not the clock and not the vote's
+  baseline, for up to `kMaxRepeats` (8) in a row; more is a stopped clock.
+- **The frame the unit is settled on steps by the host's own frame** (the one the
+  vote just measured), never across the two clocks: their difference is the host's
+  origin, which is anything.
+- **The harness's declared clock never meets the vote.** Anything about the vote or
+  the switch needs `--host-ms` (or `--clock`, which paces the vote's wall clock with
+  `SetWallForTest`).
+- **`HostGLState` (`GLState.h`)** wraps InitGL, ProcessOpenGL and DeInitGL: the
+  host's state saved on entry and restored on every return (framebuffers, viewport,
+  clear colour, colour mask, blend/depth/scissor/cull, program, VAO, array buffer,
+  units 0-5, pack/unpack buffers, pixel store), and blend, depth, scissor and cull off,
+  no pixel buffer bound, for the passes. **A host's bound pixel-unpack buffer makes
+  every store allocation fail**: the store never exists and every frame fails.
+  `--glstate` dirties all of it first.
+- **Never call `diag::init` from the constructor** (it writes the build line):
+  InitGL calls it, and the folder (mkdir(2), never a shell) and the file wait for the
+  first line logged. The constructor touches no disk; the one exception is the preset
+  installer inside Arena/Avenue, whose logger calls `diag::init` itself.
 - **A resize carries the store**: `resizeStore` resamples every held field to the new
   width. A direction change empties and re-primes it.
 - **`Perturb` bits are test hooks**, always 0 in the plugin.
@@ -81,14 +139,19 @@ vertical filter table or the display.
 - `FFGLScopedFBOBinding.h` is not in the umbrella header; include `<ffglex/FFGLScopedFBOBinding.h>`.
 - macOS build must be universal. Verify with `lipo`, never the build log.
 - FFGL id is `ST01`, display name `SW Standards`.
+- Public at https://github.com/stoatworks-labs/standards, released v0.1.0
+  (2026-09-23); v0.1.1 next (the Arena presets and the host fixes).
 
 ## Not done yet
-- **Never loaded into Resolume on macOS.** Everything numeric is measured offline on
-  macOS, plus an `oxbow` load. On Windows, v0.1.0's CI build met Arena 7.27.1 in the
-  fleet gate on win-lab (software rendering); see the README's status.
+- **In Resolume on macOS, only driven through REST**: v0.1.1 loaded in Arena 7.29, all
+  six presets listed and recalled exactly (`arena_presets.py check`) and drawn as stills
+  (`shots`), never checked moving. Everything numeric is measured offline on macOS,
+  plus an `oxbow` load. On Windows, v0.1.0's CI build met Arena 7.27.1 in the fleet
+  gate on win-lab (software rendering); see the README's status. v0.1.1 on Windows:
+  WINDOWS_PENDING.
 - Never seen on footage, only on synthetic cards.
-- No OpenFX port, no factory presets.
-- **The browser demo's CPU half is a port**: the field schedule, temporal weights, vertical taps and clock are a hand port of `Model.cpp`, `Schedule.cpp`, `Controls.cpp` and `Clock.cpp`, and nothing checks it. Change any of those and change `demo/plugin.js` by hand.
+- No OpenFX port, no Preset control (the six presets are Arena-only).
+- **The browser demo's CPU half is a port**: the field schedule, temporal weights, vertical taps and clock are a hand port of `Model.cpp`, `Schedule.cpp`, `Controls.cpp` and `Clock.cpp`, and nothing checks it. Change any of those and change `demo/plugin.js` by hand. v0.1.1's repeat guard and clock switch are not ported (the page declares seconds and draws once, so neither arises).
 - `StoatworksAbout.h` and `ATTRIBUTIONS.md` are generated by stoatworks-backend's
   sync-about.py and sync-attributions.py; edit them there.
 
@@ -105,6 +168,8 @@ with `python3 -m http.server` in `demo/`. See AGENTS.md, *The browser demo*.
 ## Diagnostics
 
 `source/Diag.{h,cpp}` — log file only, no crash handler (this runs inside Resolume).
+The folder and file are made on the first line logged (InitGL's), never by the
+constructor.
 
     ~/Library/Logs/standards/standards.YYYY-MM-DD.log        (macOS)
     %LOCALAPPDATA%\standards\logs\standards.YYYY-MM-DD.log   (Windows)
