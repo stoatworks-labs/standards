@@ -148,7 +148,7 @@ vertical filter table or the display.
   (`shots`), never checked moving. Everything numeric is measured offline on macOS,
   plus an `oxbow` load. On Windows, v0.1.0's CI build met Arena 7.27.1 in the fleet
   gate on win-lab (software rendering); see the README's status. v0.1.1 on Windows:
-  WINDOWS_PENDING.
+  Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 - Never seen on footage, only on synthetic cards.
 - No OpenFX port, no Preset control (the six presets are Arena-only).
 - **The browser demo's CPU half is a port**: the field schedule, temporal weights, vertical taps and clock are a hand port of `Model.cpp`, `Schedule.cpp`, `Controls.cpp` and `Clock.cpp`, and nothing checks it. Change any of those and change `demo/plugin.js` by hand. v0.1.1's repeat guard and clock switch are not ported (the page declares seconds and draws once, so neither arises).

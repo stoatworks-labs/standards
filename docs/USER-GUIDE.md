@@ -33,7 +33,7 @@ captured from Resolume.*
 > On Windows, a build of v0.1.0 loads, registers and renders in Resolume Arena 7.27.1, with every
 > control matching what the plugin declares and every control shown moving the picture. That was
 > on software rendering, so it says nothing about a GPU, and on a still picture, so the judder it
-> exists to show wasn't seen there. v0.1.1 on Windows: WINDOWS_PENDING.
+> exists to show wasn't seen there. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 > Try it on a spare layer before you put it in a show.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
@@ -405,7 +405,7 @@ upload settings no longer change the picture.
   has watched it moving in Arena's window. How the three groups and the dropdowns read in the
   inspector, and what Resolume's clock does to the field timing over a long session, are
   untested. The v0.1.1 fixes are proven by the harness, not in Resolume. v0.1.1 on Windows:
-  WINDOWS_PENDING.
+  Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 - **Never seen on footage.** Every picture so far is a synthetic test card. Whether it reads as a
   1980s transatlantic feed to someone who watched one is unjudged.
 - **The input is progressive.** A source field is the nearest host frame sampled onto the

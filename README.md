@@ -4,7 +4,7 @@
 > (Anthropic), directed and reviewed by a human author. In Resolume on macOS it's only been
 > driven through Arena's REST API: v0.1.1 loads in Arena 7.29, and its six presets are listed,
 > recalled exactly and drawn there as stills on a test picture, never watched moving. On
-> Windows v0.1.0 passed the fleet Arena gate; v0.1.1 on Windows: WINDOWS_PENDING. On macOS
+> Windows v0.1.0 passed the fleet Arena gate; v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped). On macOS
 > it's also loaded by [oxbow](https://github.com/stoatworks-labs/oxbow), which is a real FFGL
 > host but isn't Resolume. Everything else is measured by an offline harness that drives the
 > real plugin class in a headless GL context and reads each claim back out of the picture,
@@ -225,7 +225,7 @@ as `SW Standards` / `ST01` / effect, all 14 host controls match the declaration,
 control moves the picture, it renders, and Arena's log stays clean. The gate's picture is
 a still, though, so the judder itself wasn't seen there, which for a plugin that exists
 to judder is a bit of a gap. Software rendering says nothing about a GPU or about speed.
-v0.1.1 on Windows: WINDOWS_PENDING.
+v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 
 There's no OpenFX port, and it wasn't in scope for 0.1.0 or 0.1.1. There's a
 [user guide](https://stoatworks-labs.com/software/standards/guide/). The

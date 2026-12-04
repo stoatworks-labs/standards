@@ -24,7 +24,7 @@ list, graticule for the notes. `residual` (block motion estimation) did not exis
 Public at github.com/stoatworks-labs/standards, released at **v0.1.0** on
 2026-09-23. **v0.1.1** adds Arena-native presets (six, below) and the fixes under
 "Resolume's habits, found for v0.1.1" in the traps. On macOS Resolume has only
-driven it through its REST API (the presets); v0.1.1 on Windows: WINDOWS_PENDING.
+driven it through its REST API (the presets); v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 
 ---
 
@@ -491,7 +491,7 @@ by hand.
   every ~17 s; that is the display, and it is untested in a host.
 - **Windows has only met Arena on software rendering**: v0.1.0's CI build in the
   fleet gate on win-lab (Arena 7.27.1, llvmpipe). See the README's status. v0.1.1 on
-  Windows: WINDOWS_PENDING.
+  Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 - **Not verified at 4K**, only benchmarked there.
 - **The motion compensation is only checked on a pan and one occlusion**, both
   horizontal. Vertical vectors are estimated and applied (rounded to a field line) but
