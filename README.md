@@ -26,15 +26,15 @@ woven onto the host's raster.</sub>
 
 ## Download
 
-**[v0.1.0](https://github.com/stoatworks-labs/standards/releases/tag/v0.1.0)** — prebuilt for macOS and Windows. Pick your platform:
+**[v0.1.1](https://github.com/stoatworks-labs/standards/releases/tag/v0.1.1)** — prebuilt for macOS and Windows. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`standards-0.1.0-macos-universal.dmg`](https://github.com/stoatworks-labs/standards/releases/download/v0.1.0/standards-0.1.0-macos-universal.dmg) | 225 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`standards-macos-universal.zip`](https://github.com/stoatworks-labs/standards/releases/latest/download/standards-macos-universal.zip) | 187 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`standards-0.1.1-macos-universal.dmg`](https://github.com/stoatworks-labs/standards/releases/download/v0.1.1/standards-0.1.1-macos-universal.dmg) | 269 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`standards-macos-universal.zip`](https://github.com/stoatworks-labs/standards/releases/latest/download/standards-macos-universal.zip) | 225 KB |
 
 </details>
 
@@ -43,8 +43,8 @@ woven onto the host's raster.</sub>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`standards-0.1.0-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/standards/releases/download/v0.1.0/standards-0.1.0-windows-x86_64-setup.exe) | 222 KB |
-| x64 · .zip archive | [`standards-windows-x86_64.zip`](https://github.com/stoatworks-labs/standards/releases/latest/download/standards-windows-x86_64.zip) | 115 KB |
+| x64 · .exe installer | [`standards-0.1.1-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/standards/releases/download/v0.1.1/standards-0.1.1-windows-x86_64-setup.exe) | 267 KB |
+| x64 · .zip archive | [`standards-windows-x86_64.zip`](https://github.com/stoatworks-labs/standards/releases/latest/download/standards-windows-x86_64.zip) | 141 KB |
 
 </details>
 
